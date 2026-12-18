@@ -236,6 +236,7 @@ h1{
 
 .colors{display:flex;flex-direction:column;gap:10px}
 .roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.role-item{display:flex;flex-direction:column;gap:5px;min-width:0}
 .role{
   display:flex;
   align-items:center;
@@ -272,22 +273,15 @@ h1{
 .role.is-active .role-dot{
   box-shadow:inset 0 0 0 1px rgba(13,18,130,.14),0 0 0 2px #fff,0 0 0 3.5px rgba(13,18,130,.22);
 }
-.color-current{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  margin-top:-1px;
-  color:#8B96AF;
-  font-size:10.5px;
-}
-.color-current b{color:#3B4B78;font-weight:600}
-.color-current code{
-  color:#20305F;
+.role-hex{
+  color:#4B5B84;
   font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace;
-  font-size:10.5px;
+  font-size:10px;
   font-weight:600;
+  line-height:1.2;
   letter-spacing:.02em;
+  text-align:center;
+  white-space:nowrap;
 }
 .palette{
   display:grid;
@@ -508,11 +502,19 @@ h1{
         <button class="link" id="resetBtn" type="button">恢复原配色</button>
       </div>
       <div class="roles" role="group" aria-label="选择要调整的颜色">
-        <button class="role is-active" type="button" data-role="primary" title="主色：深色块与两条装饰条" aria-pressed="true"><i class="role-dot" style="--c:#0D1282" aria-hidden="true"></i><span>主色</span></button>
-        <button class="role" type="button" data-role="accent" title="辅色：浅色块、文字与小校徽" aria-pressed="false"><i class="role-dot" style="--c:#4477CE" aria-hidden="true"></i><span>辅色</span></button>
-        <button class="role" type="button" data-role="watermark" title="水印：右下角组织水印，固定 35% 不透明度" aria-pressed="false"><i class="role-dot" style="--c:#1C4B9D" aria-hidden="true"></i><span>水印</span></button>
+        <div class="role-item">
+          <button class="role is-active" type="button" data-role="primary" title="主色：深色块与两条装饰条" aria-pressed="true"><i class="role-dot" style="--c:#0D1282" aria-hidden="true"></i><span>主色</span></button>
+          <code class="role-hex" id="hex-primary">#0D1282</code>
+        </div>
+        <div class="role-item">
+          <button class="role" type="button" data-role="accent" title="辅色：浅色块、文字与小校徽" aria-pressed="false"><i class="role-dot" style="--c:#4477CE" aria-hidden="true"></i><span>辅色</span></button>
+          <code class="role-hex" id="hex-accent">#4477CE</code>
+        </div>
+        <div class="role-item">
+          <button class="role" type="button" data-role="watermark" title="水印：右下角组织水印，固定 35% 不透明度" aria-pressed="false"><i class="role-dot" style="--c:#1C4B9D" aria-hidden="true"></i><span>水印</span></button>
+          <code class="role-hex" id="hex-watermark">#1C4B9D</code>
+        </div>
       </div>
-      <div class="color-current"><span>正在调整：<b id="colorRole">主色</b></span><code id="colorValue">#0D1282</code></div>
       <div class="palette" id="palette" role="group" aria-label="color.html 色码表">
           <button class="swatch" type="button" data-color="#FFFFFF" style="--c:#FFFFFF" title="#FFFFFF" aria-label="选择颜色 #FFFFFF" aria-pressed="false"></button>
           <button class="swatch" type="button" data-color="#DDDDDD" style="--c:#DDDDDD" title="#DDDDDD" aria-label="选择颜色 #DDDDDD" aria-pressed="false"></button>
@@ -677,7 +679,6 @@ h1{
   var toastTimer = 0;
 
   var COLOR_DEFAULTS = { primary: "#0D1282", accent: "#4477CE", watermark: "#1C4B9D" };
-  var ROLE_NAMES = { primary: "主色", accent: "辅色", watermark: "水印（35% 不透明度）" };
   var colors = {};
   Object.keys(COLOR_DEFAULTS).forEach(function (role) { colors[role] = COLOR_DEFAULTS[role]; });
   var activeRole = "primary";
@@ -704,6 +705,8 @@ h1{
       button.setAttribute("aria-pressed", active ? "true" : "false");
       var dot = button.querySelector(".role-dot");
       if (dot) dot.style.setProperty("--c", colors[role]);
+      var hex = document.getElementById("hex-" + role);
+      if (hex) hex.textContent = colors[role];
     });
 
     swatches.forEach(function (swatch) {
@@ -711,8 +714,6 @@ h1{
       swatch.setAttribute("aria-pressed", selected ? "true" : "false");
     });
 
-    document.getElementById("colorRole").textContent = ROLE_NAMES[activeRole];
-    document.getElementById("colorValue").textContent = colors[activeRole];
   }
 
   roleButtons.forEach(function (button) {
